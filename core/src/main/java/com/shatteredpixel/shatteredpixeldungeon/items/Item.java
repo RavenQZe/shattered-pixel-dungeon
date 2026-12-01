@@ -82,6 +82,8 @@ public class Item implements Bundlable {
 	public boolean dropsDownHeap = false;
 	
 	private int level = 0;
+    public int extendedXP = 0;
+    public int extendedBranch = 0;
 
 	public boolean levelKnown = false;
 	
@@ -143,6 +145,7 @@ public class Item implements Bundlable {
 
 	//resets an item's properties, to ensure consistency between runs
 	public void reset(){
+        extendedXP=0; extendedBranch=0;
 		keptThoughLostInvent = false;
 	}
 
@@ -588,6 +591,8 @@ public class Item implements Bundlable {
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
+        if(extendedXP>0) bundle.put("extended_weapon_xp",extendedXP);
+        if(extendedBranch>0) bundle.put("extended_weapon_branch",extendedBranch);
 		bundle.put( QUANTITY, quantity );
 		bundle.put( LEVEL, level );
 		bundle.put( LEVEL_KNOWN, levelKnown );
@@ -602,6 +607,8 @@ public class Item implements Bundlable {
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
+        extendedXP=com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.normalizeXP(bundle.contains("extended_weapon_xp")?bundle.getInt("extended_weapon_xp"):0);
+        extendedBranch=com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.branch(extendedXP,bundle.contains("extended_weapon_branch")?bundle.getInt("extended_weapon_branch"):0);
 		quantity	= bundle.getInt( QUANTITY );
 		levelKnown	= bundle.getBoolean( LEVEL_KNOWN );
 		cursedKnown	= bundle.getBoolean( CURSED_KNOWN );

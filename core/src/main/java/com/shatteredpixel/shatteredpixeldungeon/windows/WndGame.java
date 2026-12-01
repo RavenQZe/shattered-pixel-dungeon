@@ -61,7 +61,22 @@ public class WndGame extends Window {
 		});
 		curBtn.icon(Icons.get(Icons.PREFS));
 
-		// Challenges window
+		// Extended: separate read-only alchemy and hero windows.
+        if (Dungeon.hero != null && Dungeon.hero.isAlive()) {
+            if (SPDSettings.extendedAlchemy()) {
+            addButton(curBtn = new RedButton("Алхимия") {
+                @Override protected void onClick() { hide(); WndAlchemyAssistant.open(0,0); }
+            });
+            curBtn.icon(Icons.ALCHEMY.get());
+            }
+            if (SPDSettings.extendedInterface() || SPDSettings.extendedGrowth()) addButton(new RedButton("Характеристики") {
+                @Override protected void onClick() { hide(); WndExtendedHero.open(); }
+            });
+            addButton(new RedButton("Модификации") {
+                @Override protected void onClick() { hide(); WndExtendedSettings.open(); }
+            });
+        }
+        // Challenges window
 		if (Dungeon.challenges > 0) {
 			addButton( curBtn = new RedButton( Messages.get(this, "challenges") ) {
 				@Override

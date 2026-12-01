@@ -76,6 +76,17 @@ public class WndUseItem extends WndInfoItem {
 				}
 
 			}
+            if (com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedInterface() && WndEquipmentCompare.available(item)) {
+                RedButton compare = new RedButton("Сравнить", 8) {
+                    @Override protected void onClick() {
+                        hide();
+                        WndEquipmentCompare.open(item);
+                    }
+                };
+                compare.setSize(compare.reqWidth(), BUTTON_HEIGHT);
+                buttons.add(compare);
+                add(compare);
+            }
 			y = layoutButtons(buttons, width, y);
 
 			ItemJournalButton btn = new ItemJournalButton(item, this);

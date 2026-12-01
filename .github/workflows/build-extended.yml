@@ -1,0 +1,31 @@
+name: Build Extended Android APK
+on:
+  push:
+    branches: [extended-4.0.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install original project's compile SDK
+        run: sdkmanager 'platforms;android-37'
+      - name: Compile and test growth rules
+        run: |
+          mkdir -p /tmp/growth-tests
+          javac --release 11 -d /tmp/growth-tests core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/extended/WeaponGrowth.java extended-tests/WeaponGrowthTest.java
+          java -cp /tmp/growth-tests WeaponGrowthTest
+      - name: Build debug APK
+        run: bash gradlew --no-daemon :android:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shattered-PD-Extended-dev2-debug
+          path: android/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

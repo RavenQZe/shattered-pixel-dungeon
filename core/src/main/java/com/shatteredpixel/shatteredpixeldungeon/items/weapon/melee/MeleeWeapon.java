@@ -307,6 +307,7 @@ public class MeleeWeapon extends Weapon {
 	public String info() {
 
 		String info = super.info();
+        if(extendedXP>0) info += "\n\n" + com.shatteredpixel.shatteredpixeldungeon.windows.WndExtendedHero.description(this);
 
 		if (levelKnown) {
 			info += "\n\n" + Messages.get(MeleeWeapon.class, "stats_known", tier, augment.damageFactor(min()), augment.damageFactor(max()), STRReq());

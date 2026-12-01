@@ -1545,7 +1545,12 @@ public class Hero extends Char {
 		damage = Talent.onAttackProc( this, enemy, damage );
 
 		if (wep != null) {
-			damage = wep.proc( this, enemy, damage );
+            if(com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedGrowth() && wep instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon && enemy.alignment==Char.Alignment.ENEMY
+                && !RingOfForce.fightingUnarmed(this) && damage>0) {
+                damage += com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.bonus(wep.extendedXP);
+                damage += com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.finish(wep.extendedXP,wep.extendedBranch,enemy.HP,enemy.HT,damage);
+            }
+            damage = wep.proc( this, enemy, damage );
 		} else {
 
 			if (buff(BodyForm.BodyFormBuff.class) != null && buff(BodyForm.BodyFormBuff.class).enchant() != null){
@@ -1595,6 +1600,11 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
+        if(com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedGrowth() && enemy!=null && enemy.alignment==Char.Alignment.ENEMY
+            && belongings.weapon() instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon && !RingOfForce.fightingUnarmed(this)) {
+            Item guardWeapon=belongings.weapon();
+            damage=com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.guard(guardWeapon.extendedXP,guardWeapon.extendedBranch,damage);
+        }
 		
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
@@ -2020,6 +2030,12 @@ public class Hero extends Char {
 	}
 	
 	public void earnExp( int exp, Class source ) {
+        // Only experience-bearing mobs, never potions or the ascension recharge effect.
+        if(com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedGrowth() && exp>0 && source!=null && Mob.class.isAssignableFrom(source)
+            && belongings.weapon() instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon && !RingOfForce.fightingUnarmed(this)) {
+            Item growthWeapon=belongings.weapon();
+            growthWeapon.extendedXP=com.shatteredpixel.shatteredpixeldungeon.extended.WeaponGrowth.gain(growthWeapon.extendedXP,exp);
+        }
 
 		//xp granted by ascension challenge is only for on-exp gain effects
 		if (source != AscensionChallenge.class) {

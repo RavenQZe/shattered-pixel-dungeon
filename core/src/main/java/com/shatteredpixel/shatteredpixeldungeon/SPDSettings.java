@@ -34,6 +34,13 @@ import com.watabou.utils.Point;
 import java.util.Locale;
 
 public class SPDSettings extends GameSettings {
+    public static boolean extendedAlchemy(){ return getBoolean("extended_alchemy", true); }
+    public static void extendedAlchemy(boolean v){ put("extended_alchemy", v); }
+    public static boolean extendedInterface(){ return getBoolean("extended_interface", true); }
+    public static void extendedInterface(boolean v){ put("extended_interface", v); }
+    public static boolean extendedGrowth(){ return getBoolean("extended_growth", true); }
+    public static void extendedGrowth(boolean v){ put("extended_growth", v); }
+
 	
 	//Version info
 	

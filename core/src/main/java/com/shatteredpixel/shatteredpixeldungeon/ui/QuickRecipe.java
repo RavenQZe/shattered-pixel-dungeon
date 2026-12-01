@@ -89,6 +89,66 @@ import java.util.Arrays;
 public class QuickRecipe extends Component {
 	
 	private ArrayList<Item> ingredients;
+    private int extendedCost;
+    private Recipe extendedRecipe;
+    private Item extendedOutput;
+    public int extendedEnergy(){ return extendedCost; }
+    public String extendedName(){ return extendedOutput.title(); }
+    public void extendedReadOnly(){ arrow.enable(false); }
+    private ArrayList<Item> extendedCandidates(Item template){
+        ArrayList<Item> result = new ArrayList<>();
+        if (Dungeon.hero == null) return result;
+        for (Item item : Dungeon.hero.belongings.getAllSimilar(template)) {
+            if ((item.getClass()!=template.getClass() || item.isIdentified())
+                && !item.isEquipped(Dungeon.hero) && Recipe.usableInRecipe(item)
+                && item.quantity()>0
+                && (!(extendedRecipe instanceof Potion.SeedToPotion)
+                    || Potion.SeedToPotion.types.containsKey(item.getClass()))) result.add(item);
+        }
+        return result;
+    }
+    private int extendedCount(Item template){
+        int count=0;
+        for(Item item:extendedCandidates(template)) count+=item.quantity();
+        return count;
+    }
+    public int extendedNeeded(){
+        int total=0; for(Item i:ingredients) total+=i.quantity(); return total;
+    }
+    public int extendedMatched(){
+        int total=0; for(Item i:ingredients) total+=Math.min(i.quantity(),extendedCount(i)); return total;
+    }
+    public String extendedCounts(){
+        StringBuilder text=new StringBuilder();
+        for(Item i:ingredients){
+            if(text.length()>0) text.append("  ");
+            text.append(extendedCount(i)).append('/').append(i.quantity());
+        }
+        return text.toString();
+    }
+    // The guide uses at most three units. Never detach, split, identify or brew.
+    public boolean extendedCanMake(){
+        if(extendedMatched()<extendedNeeded()) return false;
+        ArrayList<ArrayList<Item>> slots=new ArrayList<>();
+        for(Item template:ingredients){
+            ArrayList<Item> candidates=extendedCandidates(template);
+            for(int i=0;i<template.quantity();i++) slots.add(candidates);
+        }
+        return slots.size()<=3 && extendedMatch(slots,new ArrayList<Item>(),new java.util.IdentityHashMap<Item,Integer>());
+    }
+    private boolean extendedMatch(ArrayList<ArrayList<Item>> slots,ArrayList<Item> selected,java.util.IdentityHashMap<Item,Integer> used){
+        if(selected.size()==slots.size()) return extendedRecipe.testIngredients(new ArrayList<>(selected));
+        for(Item i:slots.get(selected.size())){
+            int n=used.containsKey(i)?used.get(i):0;
+            if(n>=i.quantity()) continue;
+            used.put(i,n+1);selected.add(i);
+            if(extendedMatch(slots,selected,used)) return true;
+            selected.remove(selected.size()-1);
+            if(n==0) used.remove(i); else used.put(i,n);
+        }
+        return false;
+    }
+
 	
 	private ArrayList<ItemSlot> inputs;
 	private QuickRecipe.arrow arrow;
@@ -102,6 +162,9 @@ public class QuickRecipe extends Component {
 		
 		ingredients = inputs;
 		int cost = r.cost(inputs);
+        extendedCost = cost;
+        extendedRecipe = r;
+        extendedOutput = output;
 		boolean hasInputs = true;
 		this.inputs = new ArrayList<>();
 		for (final Item in : inputs) {
