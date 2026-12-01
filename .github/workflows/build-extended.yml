@@ -14,9 +14,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Install original project's compile SDK
-        run: sdkmanager 'platforms;android-37'
+        shell: bash
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          "$SDKMANAGER" --version
+          "$SDKMANAGER" 'platforms;android-37'
       - name: Compile and test growth rules
         run: |
           mkdir -p /tmp/growth-tests
