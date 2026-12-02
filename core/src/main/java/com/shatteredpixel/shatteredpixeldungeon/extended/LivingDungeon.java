@@ -6,7 +6,13 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DungeonHunter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
-import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.*;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.*;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.*;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingStone;
+import com.shatteredpixel.shatteredpixeldungeon.plants.*;
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
@@ -38,10 +44,47 @@ public final class LivingDungeon {
         if(!mini&&!champ)return;
         if(!SPDSettings.extendedRewards() && !(m instanceof DungeonHunter))return;
         m.extendedRewardPaid=true;
-        // A tiny guaranteed reward, not affected by wealth rings; no progression items.
-        int depth=Math.max(1,Dungeon.depth);
-        int amount=mini?8+depth:3+depth/3;
-        Dungeon.level.drop(new Gold(amount),m.pos).sprite.drop();
+        // One guaranteed extra item. Explicit allowlist avoids progression items,
+        // healing, high-tier equipment, and exotic conversions.
+        Dungeon.level.drop(rewardItem(mini),m.pos).sprite.drop();
+    }
+    private static Item rewardItem(boolean mini){
+        int roll=Random.Int(100);
+        if(mini){
+            if(roll<35){
+                switch(Random.Int(3)){
+                    case 0:return new PotionOfFrost();
+                    case 1:return new PotionOfPurity();
+                    default:return new PotionOfToxicGas();
+                }
+            }
+            if(roll<60){
+                switch(Random.Int(3)){
+                    case 0:return new ScrollOfMirrorImage();
+                    case 1:return new ScrollOfTerror();
+                    default:return new ScrollOfRage();
+                }
+            }
+            if(roll<85)return rewardStone();
+            return new ThrowingStone().quantity(2);
+        }
+        if(roll<45){
+            switch(Random.Int(4)){
+                case 0:return new Icecap.Seed();
+                case 1:return new Firebloom.Seed();
+                case 2:return new Blindweed.Seed();
+                default:return new Stormvine.Seed();
+            }
+        }
+        if(roll<85)return rewardStone();
+        return new ThrowingStone().quantity(1);
+    }
+    private static Item rewardStone(){
+        switch(Random.Int(3)){
+            case 0:return new StoneOfFlock();
+            case 1:return new StoneOfShock();
+            default:return new StoneOfFear();
+        }
     }
     public static String quest(int depth){
         int state=0;

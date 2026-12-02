@@ -27,7 +27,17 @@ jobs:
           javac --release 11 -d /tmp/growth-tests core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/extended/WeaponGrowth.java extended-tests/WeaponGrowthTest.java
           java -cp /tmp/growth-tests WeaponGrowthTest
       - name: Build debug APK
-        run: bash gradlew --no-daemon :core:runTransferTests :android:assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if bash gradlew --no-daemon :core:runTransferTests :android:assembleDebug > build-ci.log 2>&1; then
+              cat build-ci.log
+              exit 0
+            fi
+            cat build-ci.log
+            if ! grep -Eq '429|Too Many Requests' build-ci.log || [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 30))
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: Shattered-PD-Extended-dev4-debug
