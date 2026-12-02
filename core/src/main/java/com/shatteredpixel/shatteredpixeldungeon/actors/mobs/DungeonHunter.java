@@ -15,6 +15,7 @@ import com.watabou.utils.Random;
 public class DungeonHunter extends Mob {
     private int tier=1,variant=-1,turns,hits,parries;
     private boolean phase,summoned,charge;
+    public boolean extendedStandalone;
     {
         spriteClass=GnollSprite.class;
         properties.add(Property.MINIBOSS);
@@ -142,7 +143,7 @@ public class DungeonHunter extends Mob {
         return super.attackProc(enemy,damage);
     }
     @Override public int defenseProc(Char enemy,int damage){
-        if(enemy==Dungeon.hero && damage>0 && Dungeon.level.adjacent(pos,enemy.pos)
+        if(!extendedStandalone && enemy==Dungeon.hero && damage>0 && Dungeon.level.adjacent(pos,enemy.pos)
             && !(Dungeon.hero.belongings.attackingWeapon() instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon))
             Dungeon.level.extendedDuelHit=true;
         if(variant==10&&damage>0&&++parries%3==0){
@@ -164,21 +165,21 @@ public class DungeonHunter extends Mob {
         }
     }
     @Override public void die(Object cause){
-        LivingDungeon.victory(this);
+        if(!extendedStandalone)LivingDungeon.victory(this);
         super.die(cause);
     }
     @Override public boolean reset(){state=WANDERING;return true;}
     @Override public void storeInBundle(Bundle b){
         super.storeInBundle(b);b.put("extended_hunter_tier",tier);b.put("extended_variant",variant);
         b.put("extended_turns",turns);b.put("extended_hits",hits);b.put("extended_parries",parries);
-        b.put("extended_phase",phase);b.put("extended_summoned",summoned);b.put("extended_charge",charge);
+        b.put("extended_standalone",extendedStandalone);b.put("extended_phase",phase);b.put("extended_summoned",summoned);b.put("extended_charge",charge);
     }
     @Override public void restoreFromBundle(Bundle b){
         super.restoreFromBundle(b);
         tier=Math.max(1,Math.min(5,b.getInt("extended_hunter_tier")));
         variant=b.contains("extended_variant")?b.getInt("extended_variant"):-1;
         turns=b.getInt("extended_turns");hits=b.getInt("extended_hits");parries=b.getInt("extended_parries");
-        phase=b.getBoolean("extended_phase");summoned=b.getBoolean("extended_summoned");charge=b.getBoolean("extended_charge");
+        extendedStandalone=b.getBoolean("extended_standalone");phase=b.getBoolean("extended_phase");summoned=b.getBoolean("extended_summoned");charge=b.getBoolean("extended_charge");
         defenseSkill=3+3*tier;EXP=2+tier;setAppearance();
     }
 }

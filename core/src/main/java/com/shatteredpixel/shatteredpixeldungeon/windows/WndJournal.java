@@ -498,8 +498,8 @@ public class WndJournal extends WndTabbed {
             for(int i=Statistics.deepestFloor;i>0;i--){
                 String text=com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.quest(i);
                 if(!text.isEmpty()){
-                    any=true;grid.addHeader("Этаж "+i,8,false);
-                    grid.addHeader(text,6,false);
+                    any=true;grid.addFullHeader("Этаж "+i,8);
+                    grid.addFullHeader(text,6);
                 }
             }
             if(!any)grid.addHeader("Пока не обнаружено событий.",6,true);
@@ -558,19 +558,19 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
-			if(SPDSettings.extendedInterface())grid.addHeader("* — двери не открыты; ** — скрытый предмет не найден.",6,true);
+			if(SPDSettings.extendedInterface())grid.addHeader("* — двери не открыты; * * — скрытый предмет не найден.",6,true);
 			for (int i = Statistics.deepestFloor; i > 0; i--){
 
 				ArrayList<Notes.Record> recs = Notes.getRecords(i);
 
 				String marker=com.shatteredpixel.shatteredpixeldungeon.extended.FloorHints.suffix(i);
                 if (i == Dungeon.depth) {
-                    grid.addHeader("_" + Messages.get(this, "floor_header", i) + "_" + marker);
+                    grid.addFullHeader("_" + Messages.get(this, "floor_header", i) + "_" + marker,7);
                 } else {
-                    grid.addHeader(Messages.get(this, "floor_header", i) + marker);
+                    grid.addFullHeader(Messages.get(this, "floor_header", i) + marker,7);
                 }
                 String quest=com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.quest(i);
-                if(!quest.isEmpty())grid.addHeader(quest,6,true);
+                if(!quest.isEmpty())grid.addFullHeader("Событие: см. задания",6);
 				for( Notes.Record rec : recs){
 
 					ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(rec.icon()){

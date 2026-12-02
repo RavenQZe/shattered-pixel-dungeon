@@ -66,6 +66,12 @@ public class ScrollingGridPane extends ScrollPane {
 		items.add(header);
 	}
 
+    public void addFullHeader(String text,int size){
+        GridHeader header=new GridHeader(text,size,false);
+        header.fullWidth=true;
+        content.add(header);items.add(header);
+    }
+
 	@Override
 	public synchronized void clear() {
 		content.clear();
@@ -89,6 +95,14 @@ public class ScrollingGridPane extends ScrollPane {
 		for (int i = 0; i < items.size(); i++){
 			Component item = items.get(i);
 			if (item instanceof GridHeader){
+                GridHeader header=(GridHeader)item;
+                if(header.fullWidth || header.center){
+                    if(left>0)top+=ITEM_SIZE+1;
+                    left=0;freshRow=true;lastWasSmallheader=false;widthThisGroup=0;
+                    header.setRect(0,top,width(),header.height());
+                    top+=header.height()+2;
+                    continue;
+                }
 				//we can sometimes get two smaller headers next to each other if a group has no items in it
 				//so we need to treat it as if there were grid items for proper layout
 				if (left > 0 || lastWasSmallheader){
@@ -229,6 +243,7 @@ public class ScrollingGridPane extends ScrollPane {
 
 		protected RenderedTextBlock text;
 		boolean center;
+        boolean fullWidth;
 
 		public GridHeader( String text ){
 			this(text, 7, false);

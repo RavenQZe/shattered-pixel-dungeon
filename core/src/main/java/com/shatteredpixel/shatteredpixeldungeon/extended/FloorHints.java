@@ -48,6 +48,6 @@ public final class FloorHints {
                 for(Bundle h:l.getBundleArray("heaps"))if(h.getBoolean("hidden")){loot=true;break;}
             }
         }catch(Exception e){return "";}
-        return (doors?" *":"")+(loot?" **":"");
+        return (doors?" *":"")+(loot?" * *":"");
     }
 }

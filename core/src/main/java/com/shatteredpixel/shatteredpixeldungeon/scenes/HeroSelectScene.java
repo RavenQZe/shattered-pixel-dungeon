@@ -89,6 +89,7 @@ public class HeroSelectScene extends PixelScene {
 	private StyledButton startBtn;
 	private IconButton infoButton;
 	private IconButton btnOptions;
+    private boolean extendedTestStart;
 	private GameOptions optionsPane;
 	private IconButton btnExit;
 
@@ -157,6 +158,7 @@ public class HeroSelectScene extends PixelScene {
 				Dungeon.hero = null;
 				Dungeon.daily = Dungeon.dailyReplay = false;
 				Dungeon.initSeed();
+                if(extendedTestStart)Dungeon.customSeedText=com.shatteredpixel.shatteredpixeldungeon.extended.DevTools.SEED;
 				ActionIndicator.clearAction();
 				InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
 
@@ -850,7 +852,17 @@ public class HeroSelectScene extends PixelScene {
 				add(randomButton);
 			}
 
-			for (int i = 1; i < buttons.size(); i++){
+			StyledButton testButton=new StyledButton(Chrome.Type.BLANK,"Тест: выкл.",6){
+                @Override protected void onClick(){
+                    extendedTestStart=!extendedTestStart;
+                    text(extendedTestStart?"Тест: вкл.":"Тест: выкл.");
+                    if(extendedTestStart)ShatteredPixelDungeon.scene().addToFront(new WndMessage("Новое тестовое прохождение. Рекорды и достижения не начисляются. Меню разработчика доступно в паузе."));
+                }
+            };
+            testButton.leftJustify=true;
+            testButton.icon(Icons.get(Icons.INFO));
+            buttons.add(testButton);add(testButton);
+            for (int i = 1; i < buttons.size(); i++){
 				ColorBlock spc = new ColorBlock(1, 1, 0xFF000000);
 				add(spc);
 				spacers.add(spc);

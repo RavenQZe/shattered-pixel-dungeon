@@ -28,7 +28,15 @@ public final class LivingDungeon {
         if(Dungeon.daily || Dungeon.dailyReplay)return;
         java.util.Random rng=new java.util.Random(Dungeon.seedCurDepth()^0x45A7F24B8C13L);
         if(rng.nextInt(100)>=15)return;
-        int variant=DungeonEvents.choose(Dungeon.depth,rng), kind=DungeonEvents.QUEST[variant];
+        place(l,DungeonEvents.choose(Dungeon.depth,rng),rng,false);
+    }
+    public static boolean force(Level l,int variant){
+        if(!DevTools.ready()||!(l instanceof RegularLevel)||Dungeon.branch!=0||Dungeon.bossLevel()
+            ||l.extendedEvent==1||l.extendedEvent==2||l.extendedEvent==4||!DungeonEvents.valid(variant))return false;
+        return place(l,variant,new java.util.Random(),true);
+    }
+    private static boolean place(Level l,int variant,java.util.Random rng,boolean live){
+        int kind=DungeonEvents.QUEST[variant];
         // Restrict both clues and boss to ordinary reachable floor tiles, never locked rooms.
         boolean[] reachable=new boolean[l.length()];
         java.util.ArrayDeque<Integer> queue=new java.util.ArrayDeque<>();
@@ -50,11 +58,12 @@ public final class LivingDungeon {
               &&l.heaps.get(i)==null&&l.traps.get(i)==null&&l.distance(i,l.entrance())>=4&&i!=l.exit()
               &&((RegularLevel)l).room(i) instanceof StandardRoom)cells.add(i);
         }
-        if(cells.size()<=DungeonEvents.needed(kind))return;
+        if(live)cells.removeIf(i->i==Dungeon.hero.pos||com.shatteredpixel.shatteredpixeldungeon.actors.Actor.findChar(i)!=null);
+        if(cells.size()<=DungeonEvents.needed(kind))return false;
         java.util.Collections.shuffle(cells,rng);
         int boss=-1;
         for(int i:cells)if(l.distance(i,l.entrance())>=8){boss=i;break;}
-        if(boss<0)return;
+        if(boss<0)return false;
         cells.remove(Integer.valueOf(boss));
         DungeonHunter h=new DungeonHunter();
         h.configure(Dungeon.depth,variant);h.pos=boss;
@@ -65,11 +74,13 @@ public final class LivingDungeon {
         if(clues.length>1){
             int far=clues[0];
             for(int c:cells)if(l.distance(c,clues[0])>l.distance(far,clues[0]))far=c;
-            if(far==clues[0])return;
+            if(far==clues[0])return false;
             clues[1]=far;
         }
-        l.mobs.add(h);l.extendedEvent=1;l.extendedVariant=variant;
+        if(live)com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene.add(h);else l.mobs.add(h);
+        l.extendedEvent=1;l.extendedVariant=variant;
         l.extendedClues=clues;l.extendedClueMask=0;l.extendedDuelHit=false;
+        return true;
     }
     public static boolean active(Level l){return l!=null&&(l.extendedEvent==1||l.extendedEvent==2);}
     public static boolean dark(Level l){return active(l)&&l.extendedVariant==13;}

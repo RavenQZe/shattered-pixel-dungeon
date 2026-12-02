@@ -72,6 +72,9 @@ public class WndGame extends Window {
             if (SPDSettings.extendedInterface() || SPDSettings.extendedGrowth()) addButton(new RedButton("Характеристики") {
                 @Override protected void onClick() { hide(); WndExtendedHero.open(); }
             });
+            if(com.shatteredpixel.shatteredpixeldungeon.extended.DevTools.testRun())addButton(new RedButton("Разработчик") {
+                @Override protected void onClick(){hide();WndDeveloper.open();}
+            });
             addButton(new RedButton("Модификации") {
                 @Override protected void onClick() { hide(); WndExtendedSettings.open(); }
             });

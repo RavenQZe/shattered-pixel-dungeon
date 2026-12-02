@@ -112,7 +112,7 @@ public class MenuPane extends Component {
                     String info=Dungeon.level.feeling==Level.Feeling.NONE?"":Dungeon.level.feeling.desc()+"\n\n";
                     String quest=com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.quest(Dungeon.depth);
                     GameScene.show(new com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions("Этаж "+Dungeon.depth+com.shatteredpixel.shatteredpixeldungeon.extended.FloorHints.suffix(Dungeon.depth),
-                        info+quest+(quest.isEmpty()?"":"\n\n")+"* — двери; ** — скрытая добыча.",
+                        info+quest+(quest.isEmpty()?"":"\n\n")+"* — двери; * * — скрытая добыча.",
                         "Журнал этажей","Закрыть"){
                         @Override protected void onSelect(int i){if(i==0)GameScene.show(new WndJournal());}
                     });
