@@ -288,7 +288,16 @@ public class WndAndroidLocalBackupRestore extends Window {
 
 		}
 
-		resize( width, (int)pos );
+		RedButton transfer = new RedButton("Перенос прохождений") {
+            @Override protected void onClick() {
+                WndAndroidLocalBackupRestore.this.hide();
+                WndRunTransfer.open();
+            }
+        };
+        transfer.setRect(0, pos + MARGIN, width, BUTTON_HEIGHT);
+        add(transfer);
+        pos = transfer.bottom();
+        resize( width, (int)pos );
 
 	}
 

@@ -134,6 +134,10 @@ public abstract class PlatformSupport {
 		return file.write(false);
 	}
 
+	public InputStream openOriginalRunArchive() throws java.io.IOException {
+        throw new java.io.IOException("Прямое копирование доступно только на Android с root.");
+    }
+
 	//TODO should consider spinning this into its own class, rather than platform support getting ever bigger
 	protected static HashMap<FreeTypeFontGenerator, HashMap<Integer, BitmapFont>> fonts;
 

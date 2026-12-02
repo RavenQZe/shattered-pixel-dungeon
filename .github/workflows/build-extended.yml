@@ -27,9 +27,9 @@ jobs:
           javac --release 11 -d /tmp/growth-tests core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/extended/WeaponGrowth.java extended-tests/WeaponGrowthTest.java
           java -cp /tmp/growth-tests WeaponGrowthTest
       - name: Build debug APK
-        run: bash gradlew --no-daemon :android:assembleDebug
+        run: bash gradlew --no-daemon :core:runTransferTests :android:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Shattered-PD-Extended-dev2-debug
+          name: Shattered-PD-Extended-dev3-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error

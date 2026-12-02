@@ -256,6 +256,7 @@ public class AndroidPlatformSupport extends PlatformSupport {
 	}
 
 	private static AndroidEventListener listener;
+    private static FolderCreationCallback folderCallback;
 	private static final int FOLDER_CODE = 1234;
 
 	@Override
@@ -268,6 +269,7 @@ public class AndroidPlatformSupport extends PlatformSupport {
 			intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, folderName);
 		}
 
+		folderCallback = callback;
 		//handling the result of the intent
 		if (listener == null){
 			listener = new AndroidEventListener() {
@@ -282,10 +284,10 @@ public class AndroidPlatformSupport extends PlatformSupport {
 									(Intent.FLAG_GRANT_READ_URI_PERMISSION
 											| Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
 
-							callback.call(uri.toString());
+							if(folderCallback!=null)folderCallback.call(uri.toString());
 
 						} else {
-							callback.call(null);
+							if(folderCallback!=null)folderCallback.call(null);
 						}
 					}
 				}
@@ -356,7 +358,41 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		}
 	}
 
-	/* FONT SUPPORT */
+    // Explicit, read-only root request; never modifies or stops the original app.
+    @Override public InputStream openOriginalRunArchive() throws java.io.IOException {
+        final Process process;
+        try {
+            process = new ProcessBuilder("su", "-c",
+                "cd /data/user/0/com.shatteredpixel.shatteredpixeldungeon/files || exit 1; set -- game[0-9]*; [ -d \"$1\" ] || exit 2; exec tar -cf - \"$@\"").start();
+        } catch (java.io.IOException e) {
+            throw new java.io.IOException("Root недоступен. Используйте импорт ZIP.",e);
+        }
+        Thread drain=new Thread(()->{
+            try(InputStream err=process.getErrorStream()){byte[] b=new byte[4096];while(err.read(b)!=-1){}}
+            catch(java.io.IOException ignored){}
+        },"root-stderr");
+        drain.setDaemon(true);drain.start();
+        final java.util.concurrent.atomic.AtomicBoolean done=new java.util.concurrent.atomic.AtomicBoolean(false);
+        Thread timeout=new Thread(()->{
+            try{Thread.sleep(90000);}catch(InterruptedException ignored){}
+            if(!done.get())process.destroy();
+        },"root-timeout");timeout.setDaemon(true);timeout.start();
+        return new java.io.FilterInputStream(process.getInputStream()){
+            private void check(int result) throws java.io.IOException {
+                if(result!=-1)return;
+                try{if(process.waitFor()!=0)throw new java.io.IOException("Нет доступа root или сохранений оригинала.");}
+                catch(InterruptedException e){Thread.currentThread().interrupt();throw new java.io.IOException(e);}
+            }
+            @Override public int read() throws java.io.IOException{int r=super.read();check(r);return r;}
+            @Override public int read(byte[] b,int off,int len) throws java.io.IOException{int r=super.read(b,off,len);check(r);return r;}
+            @Override public void close() throws java.io.IOException{
+                done.set(true);
+                try{super.close();}finally{process.destroy();}
+            }
+        };
+    }
+
+    /* FONT SUPPORT */
 	
 	//droid sans / roboto, or a custom pixel font, for use with Latin and Cyrillic languages
 	private static FreeTypeFontGenerator basicFontGenerator;
