@@ -131,6 +131,7 @@ public abstract class Mob extends Char {
 	public int defenseSkill = 0;
 	
 	public int EXP = 1;
+    public boolean extendedRewardPaid;
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
 	protected Char enemy;
@@ -187,6 +188,7 @@ public abstract class Mob extends Char {
 		bundle.put( SEEN, enemySeen );
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
+        bundle.put("extended_reward_paid",extendedRewardPaid);
 
 		if (enemy != null) {
 			bundle.put(ENEMY_ID, enemy.id() );
@@ -239,6 +241,7 @@ public abstract class Mob extends Char {
 		target = bundle.getInt( TARGET );
 
 		maxLvl = bundle.getInt(MAX_LVL);
+        extendedRewardPaid=bundle.getBoolean("extended_reward_paid");
 
 		if (bundle.contains(ENEMY_ID)) {
 			enemyID = bundle.getInt(ENEMY_ID);
@@ -1034,6 +1037,7 @@ public abstract class Mob extends Char {
 				Badges.validateHazardAssists();
 			}
 
+			com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.reward(this);
 			rollToDropLoot();
 
 			if (cause == Dungeon.hero || cause instanceof Weapon || cause instanceof Weapon.Enchantment){

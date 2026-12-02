@@ -38,6 +38,10 @@ public class SPDSettings extends GameSettings {
     public static void extendedAlchemy(boolean v){ put("extended_alchemy", v); }
     public static boolean extendedInterface(){ return getBoolean("extended_interface", true); }
     public static void extendedInterface(boolean v){ put("extended_interface", v); }
+    public static boolean extendedEvents(){return getBoolean("extended_events",true);}
+    public static void extendedEvents(boolean v){put("extended_events",v);}
+    public static boolean extendedRewards(){return getBoolean("extended_rewards",true);}
+    public static void extendedRewards(boolean v){put("extended_rewards",v);}
     public static boolean extendedGrowth(){ return getBoolean("extended_growth", true); }
     public static void extendedGrowth(boolean v){ put("extended_growth", v); }
 

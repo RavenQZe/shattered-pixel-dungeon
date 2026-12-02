@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -524,15 +525,19 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
+			if(SPDSettings.extendedInterface())grid.addHeader("* — двери не открыты; ** — скрытый предмет не найден.",6,true);
 			for (int i = Statistics.deepestFloor; i > 0; i--){
 
 				ArrayList<Notes.Record> recs = Notes.getRecords(i);
 
-				if (i == Dungeon.depth) {
-					grid.addHeader("_" + Messages.get(this, "floor_header", i) + "_");
-				} else {
-					grid.addHeader(Messages.get(this, "floor_header", i));
-				}
+				String marker=com.shatteredpixel.shatteredpixeldungeon.extended.FloorHints.suffix(i);
+                if (i == Dungeon.depth) {
+                    grid.addHeader("_" + Messages.get(this, "floor_header", i) + "_" + marker);
+                } else {
+                    grid.addHeader(Messages.get(this, "floor_header", i) + marker);
+                }
+                String quest=com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.quest(i);
+                if(!quest.isEmpty())grid.addHeader(quest,6,true);
 				for( Notes.Record rec : recs){
 
 					ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(rec.icon()){

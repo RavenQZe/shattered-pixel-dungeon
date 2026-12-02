@@ -153,6 +153,8 @@ public abstract class Level implements Bundlable {
 	
 	public int[] map;
 	public boolean[] visited;
+    public boolean[] extendedOpenedDoors;
+    public int extendedEvent;
 	public boolean[] mapped;
 	public boolean[] discoverable;
 
@@ -321,6 +323,8 @@ public abstract class Level implements Bundlable {
 		
 		createMobs();
 		createItems();
+        extendedOpenedDoors=new boolean[length()];
+        com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.generate(this);
 
 		Random.popGenerator();
 	}
@@ -392,6 +396,12 @@ public abstract class Level implements Bundlable {
 
 		visited	= bundle.getBooleanArray( VISITED );
 		mapped	= bundle.getBooleanArray( MAPPED );
+        extendedEvent=bundle.getInt("extended_event");
+        extendedOpenedDoors=bundle.contains("extended_opened_doors")?bundle.getBooleanArray("extended_opened_doors"):null;
+        if(extendedOpenedDoors==null || extendedOpenedDoors.length!=map.length){
+            extendedOpenedDoors=new boolean[map.length];
+            for(int i=0;i<map.length;i++)extendedOpenedDoors[i]=visited[i] && (map[i]==Terrain.DOOR||map[i]==Terrain.OPEN_DOOR);
+        }
 
 		transitions = new ArrayList<>();
 		for (Bundlable b : bundle.getCollection( TRANSITIONS )){
@@ -490,6 +500,8 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAP, map );
 		bundle.put( VISITED, visited );
 		bundle.put( MAPPED, mapped );
+        if(extendedOpenedDoors!=null)bundle.put("extended_opened_doors",extendedOpenedDoors);
+        bundle.put("extended_event",extendedEvent);
 		bundle.put( TRANSITIONS, transitions );
 		bundle.put( LOCKED, locked );
 		bundle.put( HEAPS, heaps.valueList() );
@@ -1167,6 +1179,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
+        if(ch==Dungeon.hero && extendedOpenedDoors!=null && com.shatteredpixel.shatteredpixeldungeon.extended.FloorHints.door(map[ch.pos]))extendedOpenedDoors[ch.pos]=true;
 		if (!ch.isImmune(Web.class) && Blob.volumeAt(ch.pos, Web.class) > 0){
 			blobs.get(Web.class).clear(ch.pos);
 			Web.affectChar( ch );

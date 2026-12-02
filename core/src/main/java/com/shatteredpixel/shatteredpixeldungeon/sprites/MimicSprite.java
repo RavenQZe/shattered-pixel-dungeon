@@ -123,6 +123,33 @@ public class MimicSprite extends MobSprite {
 	}
 
 	public static class Ebony extends MimicSprite{
+        private com.watabou.noosa.ColorBlock[] mouth;
+        @Override public void draw(){
+            super.draw();
+            com.shatteredpixel.shatteredpixeldungeon.levels.Level level=com.shatteredpixel.shatteredpixeldungeon.Dungeon.level;
+            if(!com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedInterface()||ch==null||curAnim!=advancedHiding||level==null
+                ||ch.pos<0||ch.pos>=level.length()||!level.heroFOV[ch.pos]
+                ||level.map[ch.pos]!=com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.DOOR)return;
+            if(mouth==null){
+                mouth=new com.watabou.noosa.ColorBlock[]{
+                    new com.watabou.noosa.ColorBlock(8,4,0xFF35131B),
+                    new com.watabou.noosa.ColorBlock(6,1,0xFF9B424B),
+                    new com.watabou.noosa.ColorBlock(1,2,0xFFE9D9B3),
+                    new com.watabou.noosa.ColorBlock(1,2,0xFFE9D9B3),
+                    new com.watabou.noosa.ColorBlock(1,2,0xFFE9D9B3),
+                    new com.watabou.noosa.ColorBlock(1,1,0xFFE9D9B3)
+                };
+            }
+            int[] dx={0,1,1,4,6,3},dy={0,2,0,0,0,3};
+            for(int i=0;i<mouth.length;i++){
+                mouth[i].camera=camera();
+                mouth[i].x=x+4+dx[i];mouth[i].y=y+9+dy[i];mouth[i].draw();
+            }
+        }
+        @Override public void destroy(){
+            if(mouth!=null)for(com.watabou.noosa.ColorBlock b:mouth)b.destroy();
+            super.destroy();
+        }
 		@Override
 		protected int texOffset() {
 			return 48;
