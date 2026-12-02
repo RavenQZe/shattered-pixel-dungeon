@@ -861,6 +861,7 @@ public class Hero extends Char {
 			}
 		}
 		
+		com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.observe(Dungeon.level);
 		checkVisibleMobs();
 		if (buff(TalismanOfForesight.Foresight.class) != null){
 			buff(TalismanOfForesight.Foresight.class).checkAwareness();

@@ -131,7 +131,7 @@ public abstract class Mob extends Char {
 	public int defenseSkill = 0;
 	
 	public int EXP = 1;
-    public boolean extendedRewardPaid;
+    public boolean extendedRewardPaid,extendedRespawned;
 	public int maxLvl = Hero.MAX_LEVEL-1;
 	
 	protected Char enemy;
@@ -189,6 +189,7 @@ public abstract class Mob extends Char {
 		bundle.put( TARGET, target );
 		bundle.put( MAX_LVL, maxLvl );
         bundle.put("extended_reward_paid",extendedRewardPaid);
+        bundle.put("extended_respawned",extendedRespawned);
 
 		if (enemy != null) {
 			bundle.put(ENEMY_ID, enemy.id() );
@@ -242,6 +243,7 @@ public abstract class Mob extends Char {
 
 		maxLvl = bundle.getInt(MAX_LVL);
         extendedRewardPaid=bundle.getBoolean("extended_reward_paid");
+        extendedRespawned=bundle.getBoolean("extended_respawned");
 
 		if (bundle.contains(ENEMY_ID)) {
 			enemyID = bundle.getInt(ENEMY_ID);

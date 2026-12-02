@@ -155,6 +155,9 @@ public abstract class Level implements Bundlable {
 	public boolean[] visited;
     public boolean[] extendedOpenedDoors;
     public int extendedEvent;
+    public int extendedVariant=-1,extendedClueMask;
+    public int[] extendedClues=new int[0];
+    public boolean extendedDuelHit;
 	public boolean[] mapped;
 	public boolean[] discoverable;
 
@@ -364,7 +367,9 @@ public abstract class Level implements Bundlable {
 				mobs.remove( mob );
 			}
 		}
+        java.util.HashSet<Mob> previous=new java.util.HashSet<>(mobs);
 		createMobs();
+        for(Mob m:mobs)if(!previous.contains(m))m.extendedRespawned=true;
 	}
 
 	public void playLevelMusic(){
@@ -397,6 +402,10 @@ public abstract class Level implements Bundlable {
 		visited	= bundle.getBooleanArray( VISITED );
 		mapped	= bundle.getBooleanArray( MAPPED );
         extendedEvent=bundle.getInt("extended_event");
+        extendedVariant=bundle.contains("extended_variant")?bundle.getInt("extended_variant"):-1;
+        extendedClueMask=bundle.getInt("extended_clue_mask");
+        extendedClues=bundle.contains("extended_clues")?bundle.getIntArray("extended_clues"):new int[0];
+        extendedDuelHit=bundle.getBoolean("extended_duel_hit");
         extendedOpenedDoors=bundle.contains("extended_opened_doors")?bundle.getBooleanArray("extended_opened_doors"):null;
         if(extendedOpenedDoors==null || extendedOpenedDoors.length!=map.length){
             extendedOpenedDoors=new boolean[map.length];
@@ -502,6 +511,10 @@ public abstract class Level implements Bundlable {
 		bundle.put( MAPPED, mapped );
         if(extendedOpenedDoors!=null)bundle.put("extended_opened_doors",extendedOpenedDoors);
         bundle.put("extended_event",extendedEvent);
+        bundle.put("extended_variant",extendedVariant);
+        bundle.put("extended_clue_mask",extendedClueMask);
+        bundle.put("extended_clues",extendedClues);
+        bundle.put("extended_duel_hit",extendedDuelHit);
 		bundle.put( TRANSITIONS, transitions );
 		bundle.put( LOCKED, locked );
 		bundle.put( HEAPS, heaps.valueList() );
@@ -789,6 +802,7 @@ public abstract class Level implements Bundlable {
 		PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.or(passable, avoid, null));
 
 		Mob mob = createMob();
+        mob.extendedRespawned=true;
 
 		rollForChampion(mob);
 		if (mob.state != mob.PASSIVE) {
@@ -1385,6 +1399,7 @@ public abstract class Level implements Bundlable {
 			if (c instanceof Hero){
 				viewDist *= 1f + 0.25f*((Hero) c).pointsInTalent(Talent.FARSIGHT);
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
+                if(com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.dark(this))viewDist=Math.max(1f,viewDist*0.75f);
 			}
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );

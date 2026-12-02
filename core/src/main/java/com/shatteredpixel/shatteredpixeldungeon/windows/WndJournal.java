@@ -102,6 +102,7 @@ public class WndJournal extends WndTabbed {
 	private NotesTab notesTab;
 	private CatalogTab catalogTab;
 	private BadgesTab badgesTab;
+    private EventQuestTab eventQuestTab;
 	
 	public static int last_index = 0;
 
@@ -142,6 +143,10 @@ public class WndJournal extends WndTabbed {
 		badgesTab.setRect(0, 0, width, height);
 		badgesTab.updateList();
 		
+        eventQuestTab=new EventQuestTab();
+        add(eventQuestTab);
+        eventQuestTab.setRect(0,0,width,height);
+        eventQuestTab.updateList();
 		Tab[] tabs = {
 				new IconTab( Icons.JOURNAL.get() ) {
 					protected void select( boolean value ) {
@@ -202,7 +207,14 @@ public class WndJournal extends WndTabbed {
 					protected String hoverText() {
 						return Messages.get(badgesTab, "title");
 					}
-				}
+				},
+                new IconTab(Icons.INFO.get()){
+                    @Override protected void select(boolean value){
+                        super.select(value);eventQuestTab.active=eventQuestTab.visible=value;
+                        if(value)last_index=5;
+                    }
+                    @Override protected String hoverText(){return "Скрытые задания";}
+                }
 		};
 
 		for (Tab tab : tabs) {
@@ -233,6 +245,7 @@ public class WndJournal extends WndTabbed {
 		alchemyTab.layout();
 		notesTab.layout();
 		catalogTab.layout();
+        eventQuestTab.layout();
 	}
 	
 	public static class GuideTab extends Component {
@@ -474,6 +487,26 @@ public class WndJournal extends WndTabbed {
 		}
 	}
 	
+    private static class EventQuestTab extends Component{
+        private ScrollingGridPane grid;
+        @Override protected void createChildren(){grid=new ScrollingGridPane();add(grid);}
+        @Override protected void layout(){super.layout();grid.setRect(x,y,width,height);}
+        private void updateList(){
+            grid.addHeader("_Скрытые задания_",9,true);
+            grid.addHeader("Следы открываются при исследовании. Награда за мини-босса выдаётся за победу, даже если условия задания не завершены.",6,true);
+            boolean any=false;
+            for(int i=Statistics.deepestFloor;i>0;i--){
+                String text=com.shatteredpixel.shatteredpixeldungeon.extended.LivingDungeon.quest(i);
+                if(!text.isEmpty()){
+                    any=true;grid.addHeader("Этаж "+i,8,false);
+                    grid.addHeader(text,6,false);
+                }
+            }
+            if(!any)grid.addHeader("Пока не обнаружено событий.",6,true);
+            grid.setRect(x,y,width,height);
+        }
+    }
+
 	private static class NotesTab extends Component {
 		
 		private ScrollingGridPane grid;

@@ -26,6 +26,11 @@ jobs:
           mkdir -p /tmp/growth-tests
           javac --release 11 -d /tmp/growth-tests core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/extended/WeaponGrowth.java extended-tests/WeaponGrowthTest.java
           java -cp /tmp/growth-tests WeaponGrowthTest
+      - name: Test dungeon event rules
+        run: |
+          mkdir -p /tmp/dungeon-tests
+          javac --release 11 -d /tmp/dungeon-tests core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/extended/DungeonEvents.java extended-tests/DungeonEventsTest.java
+          java -cp /tmp/dungeon-tests DungeonEventsTest
       - name: Build debug APK
         shell: bash
         run: |
@@ -40,6 +45,6 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Shattered-PD-Extended-dev4-debug
+          name: Shattered-PD-Extended-dev8-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
