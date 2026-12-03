@@ -36,6 +36,8 @@ import java.util.Locale;
 public class SPDSettings extends GameSettings {
     public static boolean extendedAlchemy(){ return getBoolean("extended_alchemy", true); }
     public static void extendedAlchemy(boolean v){ put("extended_alchemy", v); }
+    public static boolean humanizedBestiary(){return getBoolean("humanized_bestiary",false);}
+    public static void humanizedBestiary(boolean value){put("humanized_bestiary",value);}
     public static boolean extendedInterface(){ return getBoolean("extended_interface", true); }
     public static void extendedInterface(boolean v){ put("extended_interface", v); }
     public static boolean extendedEvents(){return getBoolean("extended_events",true);}

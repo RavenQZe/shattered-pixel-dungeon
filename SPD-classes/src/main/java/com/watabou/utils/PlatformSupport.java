@@ -134,7 +134,12 @@ public abstract class PlatformSupport {
 		return file.write(false);
 	}
 
-	public InputStream openOriginalRunArchive() throws java.io.IOException {
+	public interface ArchiveSelectionCallback {void call(InputStream stream);}
+    public void selectHumanizedArchive(ArchiveSelectionCallback callback){
+        try{callback.call(Gdx.files.local("humanized-art.zip").read());}
+        catch(Exception e){callback.call(null);}
+    }
+    public InputStream openOriginalRunArchive() throws java.io.IOException {
         throw new java.io.IOException("Прямое копирование доступно только на Android с root.");
     }
 

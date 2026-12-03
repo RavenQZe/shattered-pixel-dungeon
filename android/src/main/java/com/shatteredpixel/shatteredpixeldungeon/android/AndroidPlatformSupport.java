@@ -258,6 +258,32 @@ public class AndroidPlatformSupport extends PlatformSupport {
 	private static AndroidEventListener listener;
     private static FolderCreationCallback folderCallback;
 	private static final int FOLDER_CODE = 1234;
+    private static final int ART_CODE=1235;
+    private static ArchiveSelectionCallback artCallback;
+    private static AndroidEventListener artListener;
+    @Override public void selectHumanizedArchive(ArchiveSelectionCallback callback){
+        AndroidApplication app=(AndroidApplication)Gdx.app;
+        artCallback=callback;
+        if(artListener==null){
+            artListener=new AndroidEventListener(){
+                @Override public void onActivityResult(int requestCode,int resultCode,Intent data){
+                    if(requestCode!=ART_CODE)return;
+                    ArchiveSelectionCallback cb=artCallback;artCallback=null;
+                    if(cb==null)return;
+                    InputStream stream=null;
+                    if(resultCode==Activity.RESULT_OK&&data!=null&&data.getData()!=null){
+                        try{stream=((AndroidApplication)Gdx.app).getContentResolver().openInputStream(data.getData());}catch(Exception ignored){}
+                    }
+                    cb.call(stream);
+                }
+            };
+            app.addAndroidEventListener(artListener);
+        }
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        try{app.startActivityForResult(intent,ART_CODE);}catch(Exception e){artCallback=null;callback.call(null);}
+    }
 
 	@Override
 	public void createExternalDataFolder(String folderName, FolderCreationCallback callback) {

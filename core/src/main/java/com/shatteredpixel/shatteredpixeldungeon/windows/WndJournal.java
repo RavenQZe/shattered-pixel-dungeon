@@ -621,6 +621,33 @@ public class WndJournal extends WndTabbed {
 		private static final int LORE_IDX = 3;
 
 		private ScrollingGridPane grid;
+        private com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox humanized;
+        private RedButton importArt;
+        private boolean importing;
+        private void importPack(){
+            if(importing)return;
+            importing=true;
+            com.watabou.noosa.Game.platform.selectHumanizedArchive(in->{
+                if(in==null){ShatteredPixelDungeon.runOnRenderThread(()->importing=false);return;}
+                new Thread(()->{
+                    String message;
+                    boolean success=false;
+                    try{com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.install(in);message="Установлены 52 хуманизации.";success=true;}
+                    catch(Exception ex){message="Не удалось загрузить: "+ex.getMessage();}
+                    final String result=message;final boolean ok=success;
+                    ShatteredPixelDungeon.runOnRenderThread(()->{
+                        importing=false;
+                        if(ok){com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.invalidate();SPDSettings.humanizedBestiary(true);}
+                        if(parent!=null){
+                            if(ok)updateList();
+                            Window msg=new WndMessage(result);
+                            if(ShatteredPixelDungeon.scene() instanceof GameScene)GameScene.show(msg);
+                            else ShatteredPixelDungeon.scene().addToFront(msg);
+                        }
+                    });
+                },"humanized-import").start();
+            });
+        }
 		
 		@Override
 		protected void createChildren() {
@@ -649,6 +676,19 @@ public class WndJournal extends WndTabbed {
 				}
 			};
 			add( grid );
+            humanized=new com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox("Хуманизация"){
+                @Override protected void onClick(){
+                    super.onClick();
+                    if(checked()&&!com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.available()){
+                        checked(false);importPack();return;
+                    }
+                    SPDSettings.humanizedBestiary(checked());updateList();
+                }
+            };
+            add(humanized);
+            importArt=new RedButton("Арты"){
+                @Override protected void onClick(){importPack();}
+            };add(importArt);
 		}
 		
 		@Override
@@ -665,10 +705,17 @@ public class WndJournal extends WndTabbed {
 				PixelScene.align(itemButtons[i]);
 			}
 			
-			grid.setRect(x,
-					itemButtons[NUM_BUTTONS-1].bottom() + 1,
-					width,
-					height - itemButtons[NUM_BUTTONS-1].height() - 1);
+			float top=itemButtons[NUM_BUTTONS-1].bottom()+1;
+            boolean show=currentItemIdx==BESTIARY_IDX&&SPDSettings.extendedInterface();
+            humanized.active=humanized.visible=show;
+            importArt.active=importArt.visible=show&&!com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.available();
+            if(show){
+                humanized.checked(SPDSettings.humanizedBestiary()&&com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.available());
+                humanized.setRect(x,top,width-(importArt.visible?43:0),ITEM_HEIGHT);
+                if(importArt.visible)importArt.setRect(x+width-42,top,42,ITEM_HEIGHT);
+                top+=ITEM_HEIGHT+1;
+            }
+            grid.setRect(x,top,width,Math.max(1,height-(top-y)));
 		}
 		
 		public void updateList() {
@@ -775,8 +822,7 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
-			grid.setRect(x, itemButtons[NUM_BUTTONS-1].bottom() + 1, width,
-					height - itemButtons[NUM_BUTTONS-1].height() - 1);
+			layout();
 
 			grid.scrollTo(0, scrollPositions[currentItemIdx]);
 		}
@@ -1021,7 +1067,11 @@ public class WndJournal extends WndTabbed {
 
 			}
 
-			Mob finalMob = mob;
+			if(profile&&SPDSettings.humanizedBestiary()){
+                Image art=com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt.thumb(entityCls);
+                if(art!=null){art.scale.set(17f/art.height());icon=art;}
+            }
+            Mob finalMob = mob;
 			String finalTitle = title;
 			String finalDesc = desc;
 			ScrollingGridPane.GridItem gridItem = new ScrollingGridPane.GridItem(icon) {

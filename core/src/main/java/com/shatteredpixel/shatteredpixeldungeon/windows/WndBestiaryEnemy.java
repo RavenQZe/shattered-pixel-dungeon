@@ -9,6 +9,11 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
+import com.badlogic.gdx.graphics.Pixmap;
+import com.watabou.gltextures.TextureCache;
+import com.watabou.utils.PointF;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.extended.HumanizedArt;
 
 public class WndBestiaryEnemy extends Window {
     private static void show(Window w){
@@ -20,11 +25,12 @@ public class WndBestiaryEnemy extends Window {
         RenderedTextBlock title=PixelScene.renderTextBlock(name,9);
         title.hardlight(TITLE_COLOR);title.maxWidth(width);title.setPos(0,0);add(title);
         float y=title.bottom()+3;
-        Image portrait=new Image(full);
-        int scale=Math.max(1,Math.min(3,(int)(32/Math.max(portrait.width(),portrait.height()))));
-        portrait.scale.set(scale);
+        Image thumb=SPDSettings.humanizedBestiary()?HumanizedArt.thumb(type):null;
+        Image portrait=thumb!=null?thumb:new Image(full);
+        float scale=thumb!=null?32f/Math.max(portrait.width,portrait.height):Math.max(1,Math.min(3,(int)(32/Math.max(portrait.width,portrait.height))));
+        portrait.scale=new PointF(scale,scale);
         IconButton image=new IconButton(portrait){
-            @Override protected void onClick(){show(new FullSprite(full,name));}
+            @Override protected void onClick(){show(new FullSprite(type,full,name));}
         };
         image.setRect(0,y,36,36);add(image);
         RenderedTextBlock status=PixelScene.renderTextBlock((seen?"Встречен":"Ещё не встречен")+"\nНажмите на изображение для увеличения",6);
@@ -42,18 +48,27 @@ public class WndBestiaryEnemy extends Window {
         close.setRect(0,y,width,18);add(close);resize(width,(int)Math.ceil(close.bottom()));
     }
     private static final class FullSprite extends Window {
-        FullSprite(Image full,String name){
-            int width=PixelScene.landscape()?152:136;
+        private Pixmap artKey;
+        FullSprite(Class<?> type,Image full,String name){
+            if(SPDSettings.humanizedBestiary())artKey=HumanizedArt.full(type);
+            int width=artKey!=null?Math.min(240,(int)PixelScene.uiCamera.width-18):(PixelScene.landscape()?152:136);
             RenderedTextBlock title=PixelScene.renderTextBlock(name,9);
             title.hardlight(TITLE_COLOR);title.maxWidth(width);title.setPos(0,0);add(title);
-            Image image=new Image(full);
-            int scale=Math.max(1,Math.min(8,(int)Math.min((width-8)/image.width(),88/image.height())));
-            image.scale.set(scale);
+            Image image=artKey!=null?new Image(artKey):new Image(full);
+            float maxH=artKey!=null?Math.max(40,PixelScene.uiCamera.height-60-title.height()):88;
+            float scale=Math.min((width-8)/image.width,maxH/image.height);
+            if(artKey==null)scale=Math.max(1,Math.min(8,(int)scale));
+            image.scale=new PointF(scale,scale);
             image.x=(width-image.width())/2;image.y=title.bottom()+6;
             PixelScene.align(image);add(image);
             RedButton close=new RedButton("Назад"){@Override protected void onClick(){hide();}};
             close.setRect(0,image.y+image.height()+6,width,18);add(close);
             resize(width,(int)Math.ceil(close.bottom()));
+        }
+        @Override public void destroy(){
+            super.destroy();
+            if(artKey!=null&&TextureCache.contains(artKey))TextureCache.remove(artKey);
+            artKey=null;
         }
     }
 }
