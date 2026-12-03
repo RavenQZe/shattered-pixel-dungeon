@@ -18,8 +18,7 @@ public class WndAlchemyAssistant extends Window {
     }
     public WndAlchemyAssistant(int mode,int page) {
         ArrayList<QuickRecipe> list=new ArrayList<>();
-        for (int category=0;category<9;category++) {
-            for (QuickRecipe r:QuickRecipe.getRecipes(category)) {
+        for (QuickRecipe r:QuickRecipe.extendedCatalog()) {
                 if (r==null) continue;
                 r.extendedReadOnly();
                 boolean ingredients=r.extendedCanMake();
@@ -27,7 +26,6 @@ public class WndAlchemyAssistant extends Window {
                 boolean near=!ready && r.extendedMatched()>0;
                 if (mode==2 || (mode==0 && ready) || (mode==1 && near)) list.add(r);
                 else r.destroy();
-            }
         }
         final int pages=Math.max(1,(list.size()+PAGE_SIZE-1)/PAGE_SIZE);
         final int selected=Math.max(0,Math.min(pages-1,page));
@@ -43,7 +41,7 @@ public class WndAlchemyAssistant extends Window {
             r.setPos((width-r.width())/2,y);
             y+=17;
             boolean ready=r.extendedCanMake() && r.extendedEnergy()<=Dungeon.energy;
-            text(r.extendedCounts()+" | Э: "+r.extendedEnergy()+(ready?" | OK":""),6,ready?0x88DD88:0xE2B36A);
+            text(r.extendedCounts()+" | Э: "+r.extendedEnergyText()+(ready?" | OK":""),6,ready?0x88DD88:0xE2B36A);
         }
         text("Стр. "+(selected+1)+"/"+pages+". Только просмотр.",6,0xCCCCCC);
         RedButton prev=button("Назад",0,y,(width-2)/2,()->{hide();open(mode,selected-1);});

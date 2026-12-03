@@ -35,6 +35,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MeatPie;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.PhantomMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.StewedMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.AquaBrew;
@@ -92,18 +95,31 @@ public class QuickRecipe extends Component {
     private int extendedCost;
     private Recipe extendedRecipe;
     private Item extendedOutput;
+    private String extendedLabel;
+    private boolean extendedVariableCost;
+    private boolean extendedUnknownOnly;
     public int extendedEnergy(){ return extendedCost; }
-    public String extendedName(){ return extendedOutput.title(); }
+    public String extendedEnergyText(){return extendedVariableCost?"зависит от предмета":Integer.toString(extendedCost);}
+    public String extendedName(){ return extendedLabel!=null?extendedLabel:extendedOutput.title(); }
     public void extendedReadOnly(){ arrow.enable(false); }
     private ArrayList<Item> extendedCandidates(Item template){
         ArrayList<Item> result = new ArrayList<>();
         if (Dungeon.hero == null) return result;
-        for (Item item : Dungeon.hero.belongings.getAllSimilar(template)) {
+        ArrayList<Item> candidates=Dungeon.hero.belongings.getAllSimilar(template);
+        if(extendedRecipe instanceof MeatPie.Recipe && template instanceof Pasty){
+            candidates.addAll(Dungeon.hero.belongings.getAllSimilar(new PhantomMeat()));
+        }
+        for (Item item : candidates) {
             if ((item.getClass()!=template.getClass() || item.isIdentified())
                 && !item.isEquipped(Dungeon.hero) && Recipe.usableInRecipe(item)
                 && item.quantity()>0
+                && (!extendedUnknownOnly || !item.isIdentified())
+                && (!(extendedRecipe instanceof Trinket.UpgradeTrinket) || (item.level()<3 && (extendedVariableCost || item.level()==template.level())))
                 && (!(extendedRecipe instanceof Potion.SeedToPotion)
-                    || Potion.SeedToPotion.types.containsKey(item.getClass()))) result.add(item);
+                    || Potion.SeedToPotion.types.containsKey(item.getClass()))) {
+                // For single-slot recipes, use the actual engine predicate as well.
+                if(extendedNeeded()!=1 || extendedRecipe.testIngredients(new ArrayList<>(Arrays.asList(item))))result.add(item);
+            }
         }
         return result;
     }
@@ -128,7 +144,7 @@ public class QuickRecipe extends Component {
     }
     // The guide uses at most three units. Never detach, split, identify or brew.
     public boolean extendedCanMake(){
-        if(extendedMatched()<extendedNeeded()) return false;
+        if(extendedVariableCost || extendedMatched()<extendedNeeded()) return false;
         ArrayList<ArrayList<Item>> slots=new ArrayList<>();
         for(Item template:ingredients){
             ArrayList<Item> candidates=extendedCandidates(template);
@@ -349,6 +365,45 @@ public class QuickRecipe extends Component {
 		}
 	}
 	
+    // The full assistant catalog includes recipes not present in the nine guide pages.
+    public static ArrayList<QuickRecipe> extendedCatalog(){
+        ArrayList<QuickRecipe> result=new ArrayList<>();
+        for(int page=0;page<9;page++)for(QuickRecipe r:getRecipes(page))if(r!=null)result.add(r);
+        Recipe catalyst=new TrinketCatalyst.Recipe();
+        ArrayList<Item> in=new ArrayList<>(Arrays.asList(new TrinketCatalyst()));
+        QuickRecipe creation=new QuickRecipe(catalyst,in,catalyst.sampleOutput(in));
+        creation.extendedLabel="Создание безделушки (выбор из вариантов)";
+        result.add(creation);
+
+        Recipe upgrade=new Trinket.UpgradeTrinket();
+        boolean found=false;
+        if(Dungeon.hero!=null){
+            for(Item item:Dungeon.hero.belongings.getAllSimilar(new Trinket.PlaceHolder())){
+                if(!(item instanceof Trinket)||item.level()>=3||!Recipe.usableInRecipe(item))continue;
+                Item input=item.duplicate(),output=item.duplicate().level(item.level()+1);
+                QuickRecipe r=new QuickRecipe(upgrade,new ArrayList<>(Arrays.asList(input)),output);
+                r.extendedLabel="Улучшение: "+item.title()+" → +"+(item.level()+1);
+                result.add(r);found=true;
+            }
+        }
+        if(!found){
+            QuickRecipe r=new QuickRecipe(upgrade,new ArrayList<>(Arrays.asList(new Trinket.PlaceHolder())),new Trinket.PlaceHolder());
+            r.extendedLabel="Улучшение безделушки (до +3)";
+            r.extendedVariableCost=true;result.add(r);
+        }
+        // Unidentified potions and scrolls are valid for these conversions,
+        // but the assistant must not expose their hidden identity.
+        addUnknown(result,new Scroll.ScrollToStone(),new Scroll.PlaceHolder(),new Runestone.PlaceHolder().quantity(2),"Неопознанный свиток → рунические камни");
+        addUnknown(result,new ExoticScroll.ScrollToExotic(),new Scroll.PlaceHolder(),new Scroll.PlaceHolder(),"Неопознанный свиток → экзотический");
+        addUnknown(result,new ExoticPotion.PotionToExotic(),new Potion.PlaceHolder(),new Potion.PlaceHolder(),"Неопознанное зелье → экзотическое");
+        return result;
+    }
+    private static void addUnknown(ArrayList<QuickRecipe> list,Recipe recipe,Item input,Item output,String title){
+        QuickRecipe r=new QuickRecipe(recipe,new ArrayList<>(Arrays.asList(input)),output);
+        r.extendedUnknownOnly=true;r.extendedLabel=title;
+        if(r.extendedCanMake())list.add(r);else r.destroy();
+    }
+
 	//gets recipes for a particular alchemy guide page
 	//a null entry indicates a break in section
 	public static ArrayList<QuickRecipe> getRecipes( int pageIdx ){
