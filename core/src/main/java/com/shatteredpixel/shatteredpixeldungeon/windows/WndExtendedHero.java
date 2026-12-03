@@ -13,17 +13,33 @@ public final class WndExtendedHero {
         if(h==null || !h.isAlive())return;
         Item weapon=h.belongings.weapon(), armor=h.belongings.armor();
         String stats="Уровень: "+h.lvl+"\nЗдоровье: "+h.HP+" / "+h.HT+"\nСила: "+h.STR()+"\nОпыт: "+h.exp+" / "+h.maxExp()+"\n\nОружие: "+(weapon==null?"нет":weapon.title())+"\nБроня: "+(armor==null?"нет":armor.title());
-        if(armor!=null) stats+="\n"+WndEquipmentCompare.stats(armor);
+        GameScene.show(new WndOptions("Герой",stats,"Атака и скорость","Защита и сопротивления","Удача и добыча","Экипировка и эволюция","Закрыть"){
+            @Override protected void onSelect(int i){
+                if(i==0)page("Атака",com.shatteredpixel.shatteredpixeldungeon.extended.HeroCombatStats.attack(h));
+                else if(i==1)page("Защита",com.shatteredpixel.shatteredpixeldungeon.extended.HeroCombatStats.defense(h));
+                else if(i==2)page("Удача",com.shatteredpixel.shatteredpixeldungeon.extended.HeroCombatStats.loot(h));
+                else if(i==3)equipment(h);
+            }
+        });
+    }
+    private static void page(String title,String text){
+        GameScene.show(new WndOptions(title,text,"Назад","Закрыть"){
+            @Override protected void onSelect(int i){if(i==0)open();}
+        });
+    }
+    private static void equipment(Hero h){
+        Item weapon=h.belongings.weapon(), armor=h.belongings.armor();
+        String stats=(armor==null?"Броня: нет":"Броня: "+armor.title()+"\n"+WndEquipmentCompare.stats(armor))
+            +"\n\n"+(weapon==null?"Оружие: нет":"Оружие: "+weapon.title()+"\n"+WndEquipmentCompare.stats(weapon));
         if(weapon instanceof MeleeWeapon){
-            stats+="\n"+WndEquipmentCompare.stats(weapon);
             stats+="\n\n"+description(weapon);
             if(com.shatteredpixel.shatteredpixeldungeon.SPDSettings.extendedGrowth() && WeaponGrowth.branch(weapon.extendedXP,weapon.extendedBranch)==0 && weapon.extendedXP>=WeaponGrowth.BRANCH_XP){
-                GameScene.show(new WndOptions("Герой",stats,"Выбрать ветку","Закрыть"){
-                    @Override protected void onSelect(int i){if(i==0)choose(weapon);}
+                GameScene.show(new WndOptions("Экипировка",stats,"Выбрать ветку","Назад","Закрыть"){
+                    @Override protected void onSelect(int i){if(i==0)choose(weapon);else if(i==1)open();}
                 });return;
             }
         }
-        GameScene.show(new WndOptions("Герой",stats,"Закрыть"));
+        page("Экипировка",stats);
     }
     public static String description(Item w){
         int b=WeaponGrowth.branch(w.extendedXP,w.extendedBranch);

@@ -1080,8 +1080,9 @@ public abstract class Mob extends Char {
 	}
 
 	public float lootChance(){
-		float lootChance = this.lootChance;
-
+		return lootChance * extendedLootMultiplier();
+    }
+    public static float extendedLootMultiplier(){
 		float dropBonus = RingOfWealth.dropChanceMultiplier( Dungeon.hero );
 
 		Talent.BountyHunterTracker bhTracker = Dungeon.hero.buff(Talent.BountyHunterTracker.class);
@@ -1097,7 +1098,7 @@ public abstract class Mob extends Char {
 
 		dropBonus += ShardOfOblivion.lootChanceMultiplier()-1f;
 
-		return lootChance * dropBonus;
+		return dropBonus;
 	}
 	
 	public void rollToDropLoot(){

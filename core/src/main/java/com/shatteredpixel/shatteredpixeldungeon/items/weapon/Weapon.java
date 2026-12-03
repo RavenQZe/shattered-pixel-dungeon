@@ -286,7 +286,8 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 	
 	@Override
-	public float accuracyFactor(Char owner, Char target) {
+	public float accuracyFactor(Char owner, Char target) {return extendedAccuracyFactor(owner);}
+    public float extendedAccuracyFactor(Char owner){
 		
 		int encumbrance = 0;
 		

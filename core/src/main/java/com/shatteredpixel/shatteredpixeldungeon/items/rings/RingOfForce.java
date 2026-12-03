@@ -126,7 +126,19 @@ public class RingOfForce extends Ring {
 		}
 	}
 
-	//same as equivalent tier weapon
+	// Non-random range for the hero statistics panel.
+    public static int[] extendedUnarmedRange(Hero hero){
+        boolean usingForce=hero.buff(Force.class)!=null;
+        if(hero.buff(SpiritForm.SpiritFormBuff.class)!=null && hero.buff(SpiritForm.SpiritFormBuff.class).ring() instanceof RingOfForce)usingForce=true;
+        if(hero.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class)!=null)usingForce=false;
+        if(!usingForce)return new int[]{1,Math.max(hero.STR()-8,1)};
+        int level=getBuffedBonus(hero,Force.class);
+        float tier=tier(hero.STR());
+        int extra=hero.buff(BrawlersStance.class)!=null&&hero.buff(BrawlersStance.class).active?Math.round(3+tier+(level*((4+2*tier)/8f))):0;
+        return new int[]{min(level,tier)+extra,max(level,tier)+extra};
+    }
+
+    //same as equivalent tier weapon
 	private static int min(int lvl, float tier){
 		if (lvl <= 0) tier = 1; //tier is forced to 1 if cursed
 

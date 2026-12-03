@@ -512,8 +512,10 @@ public class Hero extends Char {
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		KindOfWeapon wep = belongings.attackingWeapon();
+	public int attackSkill( Char target ) {return attackSkill(target,false);}
+    public int extendedAccuracy(){return attackSkill(null,true);}
+    private int attackSkill(Char target,boolean preview){
+        KindOfWeapon wep = belongings.attackingWeapon();
 		
 		float accuracy = 1;
 		accuracy *= RingOfAccuracy.accuracyMultiplier( this );
@@ -548,7 +550,7 @@ public class Hero extends Char {
 					// 3x/inf. ACC, depending on talent level
 					accuracy *= pointsInTalent(Talent.LIQUID_AGILITY) == 2 ? Float.POSITIVE_INFINITY : 3f;
 					Talent.LiquidAgilACCTracker buff = buff(Talent.LiquidAgilACCTracker.class);
-					buff.uses--;
+					if(!preview)buff.uses--;
 				}
 			}
 		} else {
@@ -562,17 +564,19 @@ public class Hero extends Char {
 		}
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
-			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
+			return Math.max(1, Math.round(attackSkill * accuracy * (preview && wep instanceof Weapon ? ((Weapon)wep).extendedAccuracyFactor(this) : wep.accuracyFactor(this,target))));
 		} else {
 			return Math.max(1, Math.round(attackSkill * accuracy));
 		}
 	}
 	
 	@Override
-	public int defenseSkill( Char enemy ) {
+	public int defenseSkill( Char enemy ) {return defenseSkill(enemy,false);}
+    public int extendedEvasion(){return defenseSkill(null,true);}
+    private int defenseSkill(Char enemy,boolean preview){
 
 		if (buff(Combo.ParryTracker.class) != null){
-			if (canAttack(enemy) && !isCharmedBy(enemy)){
+			if (!preview && canAttack(enemy) && !isCharmedBy(enemy)){
 				Buff.affect(this, Combo.RiposteTracker.class).enemy = enemy;
 			}
 			return INFINITE_EVASION;
@@ -719,8 +723,9 @@ public class Hero extends Char {
 	}
 	
 	@Override
-	public float speed() {
-
+	public float speed() {return speed(false);}
+    public float extendedMoveSpeed(){return speed(true);}
+    private float speed(boolean preview){
 		float speed = super.speed();
 
 		speed *= RingOfHaste.speedMultiplier(this);
@@ -731,10 +736,10 @@ public class Hero extends Char {
 		
 		Momentum momentum = buff(Momentum.class);
 		if (momentum != null){
-			((HeroSprite)sprite).sprint( momentum.freerunning() ? 1.5f : 1f );
+			if(!preview)((HeroSprite)sprite).sprint( momentum.freerunning() ? 1.5f : 1f );
 			speed *= momentum.speedMultiplier();
 		} else {
-			((HeroSprite)sprite).sprint( 1f );
+			if(!preview)((HeroSprite)sprite).sprint( 1f );
 		}
 
 		NaturesPower.naturesPowerTracker natStrength = buff(NaturesPower.naturesPowerTracker.class);
@@ -787,9 +792,11 @@ public class Hero extends Char {
 		}
 	}
 	
-	public float attackDelay() {
+	public float attackDelay() {return attackDelay(false);}
+    public float extendedAttackDelay(){return attackDelay(true);}
+    private float attackDelay(boolean preview){
 		if (buff(Talent.LethalMomentumTracker.class) != null){
-			buff(Talent.LethalMomentumTracker.class).detach();
+			if(!preview)buff(Talent.LethalMomentumTracker.class).detach();
 			return 0;
 		}
 
