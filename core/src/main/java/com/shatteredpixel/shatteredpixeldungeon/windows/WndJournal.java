@@ -558,7 +558,7 @@ public class WndJournal extends WndTabbed {
 				}
 			}
 
-			if(SPDSettings.extendedInterface())grid.addHeader("* — двери не открыты; * * — скрытый предмет не найден.",6,true);
+			if(SPDSettings.extendedInterface())grid.addHeader("* — этаж не исследован полностью; * * — скрытый предмет не найден.",6,true);
 			for (int i = Statistics.deepestFloor; i > 0; i--){
 
 				ArrayList<Notes.Record> recs = Notes.getRecords(i);
