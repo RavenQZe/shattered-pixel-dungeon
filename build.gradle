@@ -15,8 +15,8 @@ allprojects {
         appPackageName = 'com.shatteredpixel.shatteredpixeldungeon.extended'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 941
-        appVersionName = '4.0.3-extended-dev8.3'
+        appVersionCode = 942
+        appVersionName = '4.0.3-extended-dev8.4'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

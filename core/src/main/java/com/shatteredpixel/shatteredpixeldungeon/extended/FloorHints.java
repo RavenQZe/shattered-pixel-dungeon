@@ -21,6 +21,8 @@ public final class FloorHints {
     public static boolean missingDoor(int[] map,boolean[] opened,boolean[] visited){
         for(int i=0;i<map.length;i++){
             int t=map[i];
+            // Crystal-key doors are optional and must not keep a floor marked incomplete.
+            if(t==Terrain.CRYSTAL_DOOR) continue;
             if(t==Terrain.SECRET_DOOR || locked(t)) return true;
             if(t==Terrain.DOOR || t==Terrain.OPEN_DOOR){
                 if(opened!=null && opened.length==map.length){
