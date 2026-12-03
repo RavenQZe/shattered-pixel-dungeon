@@ -30,7 +30,7 @@ public final class HeroCombatStats {
     private static String pct(float n){return num(n*100)+"%";}
     private static String range(int lo,int hi){return Math.max(0,lo)+"–"+Math.max(0,hi);}
     private static boolean known(Item i){return i==null||i.isIdentified();}
-    private static boolean knownGear(Hero h){
+    public static boolean knownGear(Hero h){
         return known(h.belongings.weapon())&&known(h.belongings.secondWep())&&known(h.belongings.armor())
             &&known(h.belongings.ring())&&known(h.belongings.misc())&&known(h.belongings.artifact());
     }

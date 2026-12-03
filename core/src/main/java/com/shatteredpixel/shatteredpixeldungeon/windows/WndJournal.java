@@ -920,6 +920,7 @@ public class WndJournal extends WndTabbed {
 		for (Class<?> entityCls : classes){
 
 			boolean seen = Bestiary.isSeen(entityCls);
+            boolean profile=SPDSettings.extendedInterface() && com.shatteredpixel.shatteredpixeldungeon.extended.EnemyProfile.supported(entityCls);
 			Mob mob = null;
 			Image icon = null;
 			String title = null;
@@ -947,7 +948,7 @@ public class WndJournal extends WndTabbed {
 				sprite.idle();
 
 				icon = new Image(sprite);
-				if (seen) {
+				if (seen || profile) {
 					title = Messages.titleCase(mob.name());
 					desc = mob.description();
 					if (Bestiary.encounterCount(entityCls) > 1){
@@ -1029,13 +1030,20 @@ public class WndJournal extends WndTabbed {
 					if (inside(x, y)) {
 						Sample.INSTANCE.play( Assets.Sounds.CLICK, 0.7f, 0.7f, 1.2f );
 						Image image;
-						if (seen && finalMob != null){
-							image = finalMob.sprite();
+						if ((seen || profile) && finalMob != null){
+							CharSprite fullSprite=finalMob.sprite();fullSprite.idle();
+                            image=new Image(fullSprite);
 						} else {
 							image = new Image(icon);
 						}
 
-						if (ShatteredPixelDungeon.scene() instanceof GameScene){
+						if(profile){
+                            Window card=new WndBestiaryEnemy(entityCls,image,finalTitle,finalMob.description(),seen);
+                            if(ShatteredPixelDungeon.scene() instanceof GameScene)GameScene.show(card);
+                            else ShatteredPixelDungeon.scene().addToFront(card);
+                            return true;
+                        }
+                        if (ShatteredPixelDungeon.scene() instanceof GameScene){
 							GameScene.show(new WndJournalItem(image, finalTitle, finalDesc));
 						} else {
 							ShatteredPixelDungeon.scene().addToFront(new WndJournalItem(image, finalTitle, finalDesc));
