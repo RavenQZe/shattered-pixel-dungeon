@@ -1,7 +1,7 @@
 name: Build Extended Android APK
 on:
   push:
-    branches: [extended-4.0.3]
+    branches: [extended-4.0.3, extended-warrior-hd-test]
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +50,6 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Shattered-PD-Extended-dev8.7-debug
+          name: Shattered-PD-Extended-dev8.8-hd-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
