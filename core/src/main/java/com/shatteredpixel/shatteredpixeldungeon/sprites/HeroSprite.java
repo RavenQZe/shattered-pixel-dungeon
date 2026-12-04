@@ -47,15 +47,16 @@ public class HeroSprite extends CharSprite {
 	private static TextureFilm tiers;
 	
 	private static final String HD_WARRIOR = "sprites/warrior_hd_experimental.png";
-	private boolean hdWarrior;
+	private static final String HD_MAGE = "sprites/mage_hd_experimental.png";
+	private boolean hdHero;
 	private HeroClass visualClass;
 
 	@Override
 	public void frame(RectF frame) {
 		super.frame(frame);
-		if (hdWarrior) {
-			width /= 4f;
-			height /= 4f;
+		if (hdHero) {
+			width /= 3f;
+			height /= 3f;
 			updateVertices();
 		}
 	}
@@ -86,10 +87,12 @@ public class HeroSprite extends CharSprite {
 
 		float previousWidth = width;
 		float previousHeight = height;
-		hdWarrior = visualClass == HeroClass.WARRIOR && Dungeon.hero.tier() <= 1
-				&& com.badlogic.gdx.Gdx.files.internal(HD_WARRIOR).exists();
-		texture(hdWarrior ? HD_WARRIOR : visualClass.spritesheet());
-		TextureFilm film = hdWarrior ? new TextureFilm(HD_WARRIOR, 64, 80)
+		String hdAsset = visualClass == HeroClass.WARRIOR ? HD_WARRIOR
+				: visualClass == HeroClass.MAGE ? HD_MAGE : null;
+		hdHero = hdAsset != null && Dungeon.hero.tier() <= 1
+				&& com.badlogic.gdx.Gdx.files.internal(hdAsset).exists();
+		texture(hdHero ? hdAsset : visualClass.spritesheet());
+		TextureFilm film = hdHero ? new TextureFilm(hdAsset, 64, 80)
 				: new TextureFilm(tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT);
 		
 		idle = new Animation( 1, true );

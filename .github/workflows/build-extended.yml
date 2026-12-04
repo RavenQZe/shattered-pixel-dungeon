@@ -50,6 +50,6 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Shattered-PD-Extended-dev8.8-hd-debug
+          name: Shattered-PD-Extended-dev8.9-hd-debug
           path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
